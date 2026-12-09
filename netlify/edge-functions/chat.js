@@ -1,0 +1,131 @@
+// Netlify Edge Function: /api/chat
+// Checks the member passcode, then streams the guide's reply from Claude.
+// The API key and passcode live in Netlify's environment variables, never in this code.
+// Conversations are not stored or logged here.
+
+import { SYSTEM_PROMPT } from "./prompt.js";
+
+const MODEL = "claude-sonnet-5-5";
+const MAX_MESSAGES = 300;
+const MAX_CHARS_PER_MESSAGE = 12000;
+
+function json(status, body) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+  });
+}
+
+function safeEqual(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+export default async (request) => {
+  if (request.method !== "POST") return json(405, { error: "Method not allowed" });
+
+  const apiKey = Netlify.env.get("ANTHROPIC_API_KEY");
+  const passcode = Netlify.env.get("ATM_PASSCODE");
+  if (!apiKey || !passcode) return json(500, { error: "The app isn't fully set up yet." });
+
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return json(400, { error: "Bad request" });
+  }
+
+  if (!safeEqual(String(body.passcode || "").trim().toLowerCase(), passcode.trim().toLowerCase())) {
+    return json(401, { error: "That passcode isn't right." });
+  }
+
+  // Passcode check only (used by the sign-in screen).
+  if (body.check) return json(200, { ok: true });
+
+  const messages = Array.isArray(body.messages) ? body.messages : null;
+  if (!messages || messages.length === 0 || messages.length > MAX_MESSAGES) {
+    return json(400, { error: "Bad request" });
+  }
+  const clean = [];
+  for (const m of messages) {
+    if (!m || (m.role !== "user" && m.role !== "assistant") || typeof m.content !== "string") {
+      return json(400, { error: "Bad request" });
+    }
+    const content = m.content.slice(0, MAX_CHARS_PER_MESSAGE);
+    if (!content.trim()) continue;
+    clean.push({ role: m.role, content });
+  }
+  if (!clean.length || clean[clean.length - 1].role !== "user") return json(400, { error: "Bad request" });
+
+  // Prompt caching: cache the instructions and the conversation so far,
+  // so each new message doesn't pay full price to resend history.
+  const apiMessages = clean.map((m) => ({ role: m.role, content: [{ type: "text", text: m.content }] }));
+  apiMessages[apiMessages.length - 1].content[0].cache_control = { type: "ephemeral" };
+
+  const upstream = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "x-api-key": apiKey,
+      "anthropic-version": "2023-06-01",
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({
+      model: MODEL,
+      max_tokens: 8000,
+      stream: true,
+      system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
+      messages: apiMessages,
+    }),
+  });
+
+  if (!upstream.ok || !upstream.body) {
+    const status = upstream.status === 429 || upstream.status === 529 ? 503 : 502;
+    return json(status, { error: "The guide is catching her breath. Please try again in a moment." });
+  }
+
+  // Turn Claude's event stream into a plain text stream of the reply.
+  const decoder = new TextDecoder();
+  const encoder = new TextEncoder();
+  let buffer = "";
+  const stream = new ReadableStream({
+    async start(controller) {
+      const reader = upstream.body.getReader();
+      try {
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          let idx;
+          while ((idx = buffer.indexOf("\n")) !== -1) {
+            const line = buffer.slice(0, idx).trim();
+            buffer = buffer.slice(idx + 1);
+            if (!line.startsWith("data:")) continue;
+            const data = line.slice(5).trim();
+            if (!data) continue;
+            let evt;
+            try {
+              evt = JSON.parse(data);
+            } catch {
+              continue;
+            }
+            if (evt.type === "content_block_delta" && evt.delta && evt.delta.type === "text_delta") {
+              controller.enqueue(encoder.encode(evt.delta.text));
+            } else if (evt.type === "error") {
+              controller.enqueue(encoder.encode("\n\n[[ERROR]]"));
+            }
+          }
+        }
+      } catch {
+        controller.enqueue(encoder.encode("\n\n[[ERROR]]"));
+      } finally {
+        controller.close();
+      }
+    },
+  });
+
+  return new Response(stream, {
+    headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+  });
+};

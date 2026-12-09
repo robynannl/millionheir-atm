@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>THE MILLIONHEIR'S ATM</title>
+  <meta name="description" content="Ability To Multiply. Withdraw what God already deposited in you." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-title" content="Millionheir ATM" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- SIGN IN -->
+  <main id="gate" class="screen" hidden>
+    <div class="gate-inner">
+      <div class="wordmark">MILLION<span>HEIR</span></div>
+      <h1 class="serif">The Millionheir's <em>ATM</em></h1>
+      <p class="kicker">Ability To Multiply</p>
+      <p class="lede">Withdraw what God already deposited in you.</p>
+      <form id="gate-form" autocomplete="off">
+        <label for="name">Your first name</label>
+        <input id="name" name="name" type="text" required maxlength="40" />
+        <label for="passcode">Member passcode</label>
+        <input id="passcode" name="passcode" type="password" required maxlength="80" />
+        <p id="gate-error" class="error" role="alert"></p>
+        <button type="submit" class="btn primary">Enter</button>
+      </form>
+      <p class="fine">Your answers stay private to you. They're saved only on this device, and no one at MILLIONHEIR can see them.</p>
+    </div>
+  </main>
+
+  <!-- THE EXPECTATION -->
+  <main id="welcome" class="screen" hidden>
+    <header class="topbar"><div class="wordmark small">MILLION<span>HEIR</span></div></header>
+    <div class="welcome-inner">
+      <p class="kicker">Before we begin · The Expectation</p>
+      <h1 class="serif">Your life has been making deposits for years. <em>Today you make the withdrawal.</em></h1>
+      <div id="video-wrap" class="video" hidden></div>
+      <div class="cards">
+        <div class="card"><h3>What happens</h3><p>A private conversation with your guide, in three parts: <strong>The Extraction</strong> uncovers your wisdom, <strong>The Expression</strong> sets your terms, and <strong>The Expansion</strong> hands you Three Winning Offers with prices and projections.</p></div>
+        <div class="card"><h3>Give it 60-90 minutes</h3><p>Sit somewhere quiet. Use your keyboard's microphone to talk instead of type. You can pause anytime, and your progress saves on this device.</p></div>
+        <div class="card"><h3>Tell stories, not summaries</h3><p>Messy is welcome. The detail you almost leave out is usually the gold, so your guide will chase it.</p></div>
+        <div class="card"><h3>When it gets hard</h3><p><strong>Say "If I did know…"</strong> and finish the sentence. <strong>Talk for 3 minutes</strong> without editing. Or type <strong>skip</strong> and come back to it later.</p></div>
+      </div>
+      <p class="decision serif"><em>Remarkable women don't make reasonable decisions.</em> Decide right now that you're finishing this today.</p>
+      <button id="start-btn" class="btn primary">I'm ready</button>
+      <p class="fine">Your guide is AI. Your conversation is processed by Anthropic to write each reply and isn't stored by MILLIONHEIR.</p>
+    </div>
+  </main>
+
+  <!-- THE CONVERSATION -->
+  <main id="chat" class="screen" hidden>
+    <header class="topbar chatbar">
+      <div class="wordmark small">MILLION<span>HEIR</span></div>
+      <ol class="stages" aria-label="Progress">
+        <li data-stage="EXPECTATION">Expectation</li>
+        <li data-stage="EXTRACTION">Extraction</li>
+        <li data-stage="EXPRESSION">Expression</li>
+        <li data-stage="EXPANSION">Expansion</li>
+      </ol>
+      <button id="menu-btn" class="icon-btn" aria-label="Menu">⋯</button>
+    </header>
+    <div id="messages" class="messages" aria-live="polite"></div>
+    <div id="report-ready" class="report-ready" hidden>
+      <span>Your ATM Report is ready.</span>
+      <button id="open-report" class="btn primary small">View &amp; download</button>
+    </div>
+    <form id="composer" class="composer">
+      <button type="button" id="stuck-btn" class="btn ghost small">Stuck?</button>
+      <textarea id="input" rows="1" placeholder="Type or tap the mic on your keyboard…" maxlength="6000"></textarea>
+      <button type="submit" id="send-btn" class="btn primary send" aria-label="Send">↑</button>
+    </form>
+  </main>
+
+  <!-- REPORT -->
+  <section id="report" class="overlay" hidden>
+    <div class="report-actions no-print">
+      <button id="close-report" class="btn ghost small">← Back to conversation</button>
+      <button id="print-report" class="btn primary small">Download PDF</button>
+    </div>
+    <article id="report-body" class="report"></article>
+  </section>
+
+  <!-- SHEETS -->
+  <div id="stuck-sheet" class="sheet" hidden>
+    <div class="sheet-card">
+      <h3 class="serif">When it gets overwhelming</h3>
+      <p><strong>The "If I did know" switch.</strong> Start your answer with "If I did know, I'd say…"</p>
+      <p><strong>The 3-minute rule.</strong> Tap your keyboard's mic and talk out loud. Don't edit.</p>
+      <p><strong>Skip and return.</strong> Your guide will come back to it from another angle.</p>
+      <div class="sheet-row">
+        <button id="skip-btn" class="btn ghost small">Skip this question</button>
+        <button class="btn primary small" data-close>Keep going</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="menu-sheet" class="sheet" hidden>
+    <div class="sheet-card">
+      <h3 class="serif">Your session</h3>
+      <p>Your conversation is saved only on this device. Add this page to your home screen to come back to it like an app.</p>
+      <div class="sheet-col">
+        <button id="menu-report" class="btn ghost small" hidden>View my ATM Report</button>
+        <button id="erase-btn" class="btn danger small">Erase everything</button>
+        <button class="btn primary small" data-close>Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/vendor/marked.min.js"></script>
+  <script src="/vendor/purify.min.js"></script>
+  <script src="/config.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

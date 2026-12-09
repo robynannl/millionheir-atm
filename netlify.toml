@@ -1,0 +1,13 @@
+[build]
+  publish = "public"
+
+[[edge_functions]]
+  path = "/api/chat"
+  function = "chat"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "no-referrer"
+    X-Content-Type-Options = "nosniff"
