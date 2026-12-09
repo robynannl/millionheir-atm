@@ -24,11 +24,14 @@ function safeEqual(a, b) {
 }
 
 export default async (request) => {
+  // Open to everyone when ATM_PUBLIC is "true"; otherwise members need ATM_PASSCODE.
+  const isPublic = String(Netlify.env.get("ATM_PUBLIC") || "").trim().toLowerCase() === "true";
+  if (request.method === "GET") return json(200, { public: isPublic });
   if (request.method !== "POST") return json(405, { error: "Method not allowed" });
 
   const apiKey = Netlify.env.get("ANTHROPIC_API_KEY");
-  const passcode = Netlify.env.get("ATM_PASSCODE");
-  if (!apiKey || !passcode) return json(500, { error: "The app isn't fully set up yet." });
+  const passcode = Netlify.env.get("ATM_PASSCODE") || "";
+  if (!apiKey || (!isPublic && !passcode)) return json(500, { error: "The app isn't fully set up yet." });
 
   let body;
   try {
@@ -37,7 +40,7 @@ export default async (request) => {
     return json(400, { error: "Bad request" });
   }
 
-  if (!safeEqual(String(body.passcode || "").trim().toLowerCase(), passcode.trim().toLowerCase())) {
+  if (!isPublic && !safeEqual(String(body.passcode || "").trim().toLowerCase(), passcode.trim().toLowerCase())) {
     return json(401, { error: "That passcode isn't right." });
   }
 

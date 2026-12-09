@@ -63,14 +63,24 @@
   }
 
   // Gate
+  let isPublic = false;
   function showGate() {
     show("gate");
     $("name").value = state.name || "";
+    fetch("/api/chat", { method: "GET" })
+      .then((r) => r.json())
+      .then((d) => {
+        isPublic = !!(d && d.public);
+        $("passcode").hidden = isPublic;
+        $("passcode-label").hidden = isPublic;
+        $("passcode").required = !isPublic;
+      })
+      .catch(() => {});
   }
   $("gate-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = $("name").value.trim();
-    const passcode = $("passcode").value.trim();
+    const passcode = isPublic ? "open" : $("passcode").value.trim();
     const btn = e.submitter || $("gate-form").querySelector("button");
     $("gate-error").textContent = "";
     if (!name || !passcode) return;
