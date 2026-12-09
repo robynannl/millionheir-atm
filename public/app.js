@@ -88,7 +88,7 @@
         route();
       } else {
         const data = await res.json().catch(() => ({}));
-        $("gate-error").textContent = data.error || "Something went wrong. Please try again.";
+        $("gate-error").textContent = data.error || "Something went wrong (code " + res.status + "). Please try again.";
       }
     } catch {
       $("gate-error").textContent = "Can't connect right now. Check your internet and try again.";
@@ -209,7 +209,7 @@
       }
       if (!res.ok || !res.body) {
         const data = await res.json().catch(() => ({}));
-        throw new Error(data.error || "Something went wrong.");
+        throw new Error(data.error || "Something went wrong (code " + res.status + ").");
       }
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
