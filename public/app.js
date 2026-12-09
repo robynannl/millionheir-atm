@@ -100,6 +100,9 @@
   // Welcome (THE EXPECTATION)
   function showWelcome() {
     show("welcome");
+    const first = (state.name || "").trim();
+    $("welcome-name").textContent = first ? first + ", y" : "Y";
+    $("welcome-name").nextSibling.textContent = "our life has been making deposits for years. ";
     const url = (window.ATM_CONFIG && window.ATM_CONFIG.videoUrl) || "";
     const wrap = $("video-wrap");
     if (url && !wrap.dataset.loaded) {
