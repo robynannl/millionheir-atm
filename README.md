@@ -4,8 +4,8 @@ A private, AI-guided experience for MILLIONHEIR members: The Expectation → The
 
 ## How it works
 - `public/` is the app members see (sign-in, welcome, conversation, report).
-- `netlify/edge-functions/chat.js` checks the member passcode and talks to Claude. The API key never reaches the browser.
-- `netlify/edge-functions/prompt.js` holds the guide's instructions and question bank (edit this to refine the method).
+- `netlify/edge-functions/chat/index.js` checks the member passcode and talks to Claude. The API key never reaches the browser.
+- `netlify/edge-functions/chat/prompt.js` holds the guide's instructions and question bank (edit this to refine the method).
 - Members' conversations are saved only in their own browser. Nothing is stored on the server.
 
 ## Netlify settings (Site configuration → Environment variables)
