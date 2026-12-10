@@ -14,6 +14,7 @@ A private, AI-guided experience for MILLIONHEIR members: The Expectation → The
 | `ANTHROPIC_API_KEY` | Your Claude Console API key |
 | `ATM_PASSCODE` | The member passcode you share inside MILLIONHEIR (not case-sensitive) |
 
+| `IVOREY_WEBHOOK_URL` | Optional. Inbound Webhook URL from an Ivorey workflow; each sign-in sends first name + email |
 | `ATM_PUBLIC` | Optional. Set to `true` to open the app to everyone with no passcode |
 
 Changing `ATM_PASSCODE` signs everyone out; they re-enter the new passcode and keep their progress.

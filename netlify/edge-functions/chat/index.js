@@ -23,6 +23,25 @@ function safeEqual(a, b) {
   return diff === 0;
 }
 
+// Sends first name + email to an Ivorey (HighLevel) workflow's Inbound Webhook.
+// Only the name and email are sent, never anything from the conversation.
+async function sendToEmailList(body) {
+  const url = Netlify.env.get("IVOREY_WEBHOOK_URL");
+  const email = String(body.email || "").trim().slice(0, 120);
+  const name = String(body.name || "").trim().slice(0, 40);
+  if (!url || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
+  try {
+    await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ first_name: name, email, source: "The Millionheir's ATM", tag: "millionheir-atm" }),
+      signal: AbortSignal.timeout(5000),
+    });
+  } catch {
+    // Never block sign-in because the email list didn't answer.
+  }
+}
+
 export default async (request) => {
   // Open to everyone when ATM_PUBLIC is "true"; otherwise members need ATM_PASSCODE.
   const isPublic = String(Netlify.env.get("ATM_PUBLIC") || "").trim().toLowerCase() === "true";
@@ -44,8 +63,11 @@ export default async (request) => {
     return json(401, { error: "That passcode isn't right." });
   }
 
-  // Passcode check only (used by the sign-in screen).
-  if (body.check) return json(200, { ok: true });
+  // Sign-in: passcode check, plus send the new contact to the email list (Ivorey) if set up.
+  if (body.check) {
+    await sendToEmailList(body);
+    return json(200, { ok: true });
+  }
 
   const messages = Array.isArray(body.messages) ? body.messages : null;
   if (!messages || messages.length === 0 || messages.length > MAX_MESSAGES) {

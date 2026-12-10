@@ -67,6 +67,7 @@
   function showGate() {
     show("gate");
     $("name").value = state.name || "";
+    $("email").value = state.email || "";
     fetch("/api/chat", { method: "GET" })
       .then((r) => r.json())
       .then((d) => {
@@ -80,19 +81,21 @@
   $("gate-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = $("name").value.trim();
+    const email = $("email").value.trim();
     const passcode = isPublic ? "open" : $("passcode").value.trim();
     const btn = e.submitter || $("gate-form").querySelector("button");
     $("gate-error").textContent = "";
-    if (!name || !passcode) return;
+    if (!name || !email || !passcode) return;
     btn.disabled = true;
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ passcode, check: true }),
+        body: JSON.stringify({ passcode, check: true, name, email }),
       });
       if (res.ok) {
         state.name = name;
+        state.email = email;
         state.passcode = passcode;
         save();
         route();

@@ -26,15 +26,17 @@
       <h1 class="serif">The Millionheir's <em>ATM</em></h1>
       <p class="kicker">Ability To Multiply</p>
       <p class="lede">Withdraw what God already deposited in you.</p>
-      <form id="gate-form" autocomplete="off">
+      <form id="gate-form">
         <label for="name">Your first name</label>
-        <input id="name" name="name" type="text" required maxlength="40" />
+        <input id="name" name="name" type="text" required maxlength="40" autocomplete="given-name" />
+        <label for="email">Your email</label>
+        <input id="email" name="email" type="email" required maxlength="120" autocomplete="email" />
         <label for="passcode" id="passcode-label">Member passcode</label>
         <input id="passcode" name="passcode" type="password" required maxlength="80" />
         <p id="gate-error" class="error" role="alert"></p>
         <button type="submit" class="btn primary">Enter</button>
       </form>
-      <p class="fine">Your answers stay private to you. They're saved only on this device, and no one at MILLIONHEIR can see them.</p>
+      <p class="fine">Your answers stay private to you. They're saved only on this device, and no one at MILLIONHEIR can see them. Your email joins the MILLIONHEIR list so you get your next steps; unsubscribe anytime.</p>
     </div>
   </main>
 
