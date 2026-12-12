@@ -13,8 +13,9 @@ A private, AI-guided experience for MILLIONHEIR members: The Expectation → The
 | --- | --- |
 | `ANTHROPIC_API_KEY` | Your Claude Console API key |
 | `ATM_PASSCODE` | The member passcode you share inside MILLIONHEIR (not case-sensitive) |
-
-| `IVOREY_WEBHOOK_URL` | Optional. Inbound Webhook URL from an Ivorey workflow; each sign-in sends first name + email |
+| `IVOREY_API_TOKEN` | Ivorey Private Integration token (Settings → Private Integrations, with contact edit access). Each sign-in is added to Ivorey with the tag `millionheir atm`, which starts the ATM Welcome Sequence |
+| `IVOREY_LOCATION_ID` | Optional. Ivorey sub-account ID; defaults to `JVSm1L9bFljXu1wiHwjb` |
+| `IVOREY_WEBHOOK_URL` | Optional fallback when `IVOREY_API_TOKEN` isn't set: Inbound Webhook URL from an Ivorey workflow; each sign-in sends first name + email |
 | `ATM_PUBLIC` | Optional. Set to `true` to open the app to everyone with no passcode |
 
 Changing `ATM_PASSCODE` signs everyone out; they re-enter the new passcode and keep their progress.

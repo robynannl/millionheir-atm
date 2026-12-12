@@ -23,18 +23,66 @@ function safeEqual(a, b) {
   return diff === 0;
 }
 
-// Sends first name + email to an Ivorey (HighLevel) workflow's Inbound Webhook.
-// Only the name and email are sent, never anything from the conversation.
+// The Ivorey tag that starts the ATM Welcome Sequence workflow.
+const IVOREY_TAG = "millionheir atm";
+const IVOREY_API = "https://services.leadconnectorhq.com";
+// Robyn-Ann's Ivorey sub-account. Not a secret; IVOREY_LOCATION_ID overrides it.
+const DEFAULT_IVOREY_LOCATION_ID = "JVSm1L9bFljXu1wiHwjb";
+
+// Adds the signup to Ivorey (HighLevel) as a contact tagged "millionheir atm",
+// which starts the ATM Welcome Sequence. Needs IVOREY_API_TOKEN (a Private
+// Integration token). Only the first name and email are sent, never anything
+// from the conversation. If IVOREY_API_TOKEN isn't set, falls back to the
+// optional IVOREY_WEBHOOK_URL.
 async function sendToEmailList(body) {
-  const url = Netlify.env.get("IVOREY_WEBHOOK_URL");
   const email = String(body.email || "").trim().slice(0, 120);
   const name = String(body.name || "").trim().slice(0, 40);
-  if (!url || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
+
+  const token = Netlify.env.get("IVOREY_API_TOKEN");
+  if (token) {
+    const locationId = Netlify.env.get("IVOREY_LOCATION_ID") || DEFAULT_IVOREY_LOCATION_ID;
+    const headers = {
+      Authorization: `Bearer ${token}`,
+      Version: "2021-07-28",
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    };
+    try {
+      // 1. Create the contact, or update the existing one with the same email.
+      const upsert = await fetch(`${IVOREY_API}/contacts/upsert`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ locationId, email, firstName: name || undefined, source: "The Millionheir's ATM" }),
+        signal: AbortSignal.timeout(5000),
+      });
+      const data = await upsert.json().catch(() => ({}));
+      const contactId = data?.contact?.id;
+      if (!upsert.ok || !contactId) {
+        console.error("Ivorey contact upsert failed", upsert.status);
+        return;
+      }
+      // 2. Add the tag separately so the contact's existing tags are kept.
+      const tagged = await fetch(`${IVOREY_API}/contacts/${contactId}/tags`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ tags: [IVOREY_TAG] }),
+        signal: AbortSignal.timeout(5000),
+      });
+      if (!tagged.ok) console.error("Ivorey tag failed", tagged.status);
+    } catch {
+      // Never block sign-in because the email list didn't answer.
+    }
+    return;
+  }
+
+  const url = Netlify.env.get("IVOREY_WEBHOOK_URL");
+  if (!url) return;
   try {
     await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ first_name: name, email, source: "The Millionheir's ATM", tag: "millionheir-atm" }),
+      body: JSON.stringify({ first_name: name, email, source: "The Millionheir's ATM", tag: IVOREY_TAG }),
       signal: AbortSignal.timeout(5000),
     });
   } catch {
