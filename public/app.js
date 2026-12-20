@@ -328,10 +328,21 @@
     $("report-body").innerHTML =
       '<div class="report-head"><div class="wordmark">MILLION<span>HEIR</span></div><p class="kicker">The Millionheir\'s ATM · Ability To Multiply</p></div>' +
       md(report) +
+      launchKitCta() +
       '<p class="report-foot">Prepared privately for ' + escapeHtml(state.name) + " · " + date + "<br>Withdraw what God already deposited in you.</p>";
     $("report").hidden = false;
     $("report").scrollTop = 0;
     $("menu-sheet").hidden = true;
+  }
+  function launchKitCta() {
+    const kit = window.ATM_CONFIG && window.ATM_CONFIG.launchKit;
+    if (!kit || !kit.url) return "";
+    const shown = kit.url.replace(/^https?:\/\//, "").replace(/\?.*$/, "").replace(/\/$/, "");
+    return '<aside class="kit-cta"><p class="kicker">Your next step</p>' +
+      "<h2>" + escapeHtml(kit.headline || "") + "</h2>" +
+      "<p>" + escapeHtml(kit.text || "") + "</p>" +
+      '<a class="btn primary" href="' + escapeHtml(kit.url) + '" target="_blank" rel="noopener">' + escapeHtml(kit.buttonText || "Get the Launch Kit") + "</a>" +
+      '<p class="kit-url">' + escapeHtml(shown) + "</p></aside>";
   }
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
