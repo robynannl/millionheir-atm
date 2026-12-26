@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>THE MILLIONHEIR'S ATM</title>
-  <meta name="description" content="Ability To Multiply. Withdraw what God already deposited in you." />
+  <meta name="description" content="A free, private app that turns what you already know into three offers you could sell." />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#000000" />
   <link rel="manifest" href="/manifest.webmanifest" />
@@ -23,20 +23,61 @@
   <main id="gate" class="screen" hidden>
     <div class="gate-inner">
       <div class="wordmark">MILLION<span>HEIR</span></div>
-      <h1 class="serif">The Millionheir's <em>ATM</em></h1>
-      <p class="kicker">Ability To Multiply</p>
-      <p class="lede">Withdraw what God already deposited in you.</p>
+      <p class="tool">The Millionheir's ATM</p>
+      <h1>You already know something women would <em>gladly pay for.</em></h1>
+      <p class="sub">Answer a few honest questions about your life. Leave with three offers you could sell, each one named, priced and built from what you already know.</p>
       <form id="gate-form">
-        <label for="name">Your first name</label>
-        <input id="name" name="name" type="text" required maxlength="40" autocomplete="given-name" />
-        <label for="email">Your email</label>
-        <input id="email" name="email" type="email" required maxlength="120" autocomplete="email" />
-        <label for="passcode" id="passcode-label">Member passcode</label>
-        <input id="passcode" name="passcode" type="password" required maxlength="80" />
-        <p id="gate-error" class="error" role="alert"></p>
-        <button type="submit" class="btn primary">Enter</button>
-      </form>
-      <p class="fine">Your answers stay private to you. They're saved only on this device, and no one at MILLIONHEIR can see them. Your email joins the MILLIONHEIR list so you get your next steps; unsubscribe anytime.</p>
+            <label for="name">First name</label>
+            <input id="name" name="name" type="text" required maxlength="40" autocomplete="given-name" />
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" required maxlength="120" autocomplete="email" />
+            <label for="passcode" id="passcode-label" hidden>Member passcode</label>
+            <input id="passcode" name="passcode" type="password" maxlength="80" hidden />
+            <p id="gate-error" class="error" role="alert"></p>
+            <button type="submit" class="btn primary">Open my free ATM</button>
+          </form>
+      <p class="fine">Completely free. No card needed. You'll also get emails from me with your next steps. Unsubscribe anytime.</p>
+
+      <section>
+        <h2>What you'll withdraw</h2>
+        <ul class="gets">
+          <li><b>Your Wealth of Wisdom</b>The genius you've been giving away for free.</li>
+          <li><b>Your Wow Factor</b>The "too much" in you that someone is praying to find.</li>
+          <li><b>Your Wildly Successful Terms</b>The hours, format and visibility that fit the life you have right now.</li>
+          <li><b>Three Winning Offers</b>Each with a name, a price and your first three moves, in a PDF you keep.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>One offer could look like this</h2>
+        <div class="slip">
+          <small>Example only. Yours comes from your answers.</small>
+          <h3>The 30-Day Calm Kitchen Reset</h3>
+          <p>For the mom who dreads 5 p.m., from the friend everyone already texts for dinner ideas.</p>
+          <dl><dt>Format</dt><dd>Digital guide</dd><dt>Price</dt><dd>$47</dd><dt>Her time each week</dt><dd>3 hours</dd></dl>
+        </div>
+      </section>
+
+      <section class="story">
+        <h2>I was tired when I found mine</h2>
+        <p>I was a corporate mom, homeschooling my two girls, and printing, packing and mailing planners on the side.</p>
+        <p>Then I made one decision. I turned that planner into a $47 digital download, and it brought in $5K in its first month.</p>
+        <p>I already had what I needed. I'd just never looked at it as an offer. ATM stands for Ability To Multiply, and I built it so you can see yours.</p>
+        <p>Robyn-Ann<br>Founder, MILLIONHEIR</p>
+      </section>
+
+      <section>
+        <h2>Before you open it</h2>
+        <details><summary>Is it really free?</summary><p>Yes. The whole app and your PDF are free. At the end I'll show you a paid kit that helps you build your offer, and that part is up to you.</p></details>
+        <details><summary>How long does it take?</summary><p>About 60 to 90 minutes in all. Your place is saved as you go, so you can stop when the children need you. Come back on the same phone, the same way you opened it, and pick up where you left off.</p></details>
+        <details><summary>What if I don't have a skill?</summary><p>Start anyway. You'll be asked about your life, what people come to you for and what you've come through. If you get stuck, you can skip a question.</p></details>
+        <details><summary>Who sees my answers?</summary><p>I don't. Your guide is AI, so your answers are processed by Anthropic to write each reply. MILLIONHEIR doesn't store them.</p></details>
+      </section>
+
+      <section class="last">
+        <h2>Decide it's worth finding out.</h2>
+        <button type="button" class="btn primary" id="gate-again">Open my free ATM</button>
+      </section>
     </div>
   </main>
 

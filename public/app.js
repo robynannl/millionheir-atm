@@ -55,6 +55,7 @@
   // ---------- screens ----------
   function show(id) {
     ["gate", "welcome", "chat"].forEach((s) => ($(s).hidden = s !== id));
+    window.scrollTo(0, 0);
   }
   function route() {
     if (!state.passcode) return showGate();
@@ -63,7 +64,14 @@
   }
 
   // Gate
-  let isPublic = false;
+  // Open to everyone unless the server says a passcode is needed, so the passcode box never flashes.
+  let isPublic = true;
+  function askForPasscode(needed) {
+    isPublic = !needed;
+    $("passcode").hidden = !needed;
+    $("passcode-label").hidden = !needed;
+    $("passcode").required = needed;
+  }
   function showGate() {
     show("gate");
     $("name").value = state.name || "";
@@ -71,10 +79,7 @@
     fetch("/api/chat", { method: "GET" })
       .then((r) => r.json())
       .then((d) => {
-        isPublic = !!(d && d.public);
-        $("passcode").hidden = isPublic;
-        $("passcode-label").hidden = isPublic;
-        $("passcode").required = !isPublic;
+        askForPasscode(!(d && d.public));
       })
       .catch(() => {});
   }
@@ -100,6 +105,7 @@
         save();
         route();
       } else {
+        if (res.status === 401) askForPasscode(true);
         const data = await res.json().catch(() => ({}));
         $("gate-error").textContent = data.error || "Something went wrong (code " + res.status + "). Please try again.";
       }
@@ -108,6 +114,11 @@
     } finally {
       btn.disabled = false;
     }
+  });
+
+  $("gate-again").addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    $("name").focus({ preventScroll: true });
   });
 
   // Welcome (THE EXPECTATION)

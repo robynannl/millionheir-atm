@@ -10,7 +10,7 @@ window.ATM_CONFIG = {
   launchKit: {
     url: "https://launch.millionheir.co/?utm_source=atm&utm_medium=app&utm_campaign=atm_report",
     headline: "Build your first offer this weekend.",
-    text: "The Low Maintenance Millionheir Launch Kit builds it with you: your Flagship Offer, your Fast Win Product and your Freeze-the-Scroll Ad Set. One weekend. One offer. One funnel that keeps selling for you.",
+    text: "The Low Maintenance Millionheir Launch Kit builds it with you: your Dreamy $500 Offer, your Delicious Magnet and your Disruptive Ad. One weekend. One offer. One funnel that keeps selling for you.",
     buttonText: "GET MY LAUNCH KIT · $27",
   },
 };
